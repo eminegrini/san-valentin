@@ -1,0 +1,1487 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Universo San Valenti­n¨</title>
+  <style>
+    html, body { margin:0; height:100%; overflow:hidden; background:#000; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; }
+    #app { position:fixed; inset:0; }
+    #romanceGlow, #sparkleLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    #romanceGlow {
+      background:
+        radial-gradient(1200px 600px at 14% 86%, rgba(255, 80, 140, 0.18), transparent 58%),
+        radial-gradient(900px 560px at 84% 12%, rgba(255, 120, 170, 0.16), transparent 60%),
+        radial-gradient(640px 420px at 50% 50%, rgba(255, 180, 210, 0.06), transparent 70%);
+      mix-blend-mode: screen;
+      animation: driftGlow 14s ease-in-out infinite alternate;
+    }
+    #sparkleLayer {
+      background-image:
+        radial-gradient(circle at 18% 30%, rgba(255,255,255,.20) 0 1px, transparent 2px),
+        radial-gradient(circle at 38% 72%, rgba(255,230,245,.16) 0 1px, transparent 2px),
+        radial-gradient(circle at 72% 24%, rgba(255,255,255,.18) 0 1px, transparent 2px),
+        radial-gradient(circle at 82% 64%, rgba(255,210,235,.14) 0 1px, transparent 2px);
+      background-size: 360px 360px, 420px 420px, 520px 520px, 460px 460px;
+      animation: sparkleFloat 18s linear infinite;
+      opacity: .45;
+    }
+    @keyframes driftGlow {
+      0% { transform: translate3d(-1.5%, 0%, 0) scale(1); opacity: .88; }
+      100% { transform: translate3d(1.5%, -1.5%, 0) scale(1.05); opacity: 1; }
+    }
+    @keyframes sparkleFloat {
+      0% { background-position: 0 0, 0 0, 0 0, 0 0; }
+      100% { background-position: -160px 120px, 120px -90px, -100px -140px, 180px 60px; }
+    }
+
+    #hud {
+      position: fixed; left: 16px; top: 16px; z-index: 10;
+      color: rgba(255,255,255,.92);
+      background: rgba(0,0,0,.35);
+      border: 1px solid rgba(255,255,255,.15);
+      padding: 10px 12px; border-radius: 12px;
+      backdrop-filter: blur(8px);
+      user-select: none;
+      max-width: 320px;
+    }
+    #hud .title { font-weight: 800; letter-spacing:.2px; }
+    #hud .hint { font-size: 12px; opacity: .85; margin-top: 4px; line-height: 1.3; }
+    #hud .pill {
+      display:inline-block; margin-top:8px; font-size:12px;
+      padding: 4px 8px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.06);
+    }
+
+    #backBtn {
+      position: fixed; right: 16px; top: 16px; z-index: 10;
+      display:none;
+      cursor:pointer; border:none; color:#fff;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.15);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 800;
+      backdrop-filter: blur(8px);
+    }
+    #pickPhotosBtn {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 20;
+      display: none;
+      border: 1px solid rgba(255,255,255,.24);
+      background: rgba(0,0,0,.45);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+    #quoteCard {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(16px) scale(0.98);
+      z-index: 10;
+      max-width: min(90vw, 740px);
+      color: #fff;
+      text-align: center;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.2);
+      background: rgba(0,0,0,.38);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .45s ease, transform .45s ease;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    #quoteCard.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    #introOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 50% 30%, rgba(255, 120, 180, 0.2), rgba(0, 0, 0, 0.86) 60%);
+      padding: 20px;
+    }
+    #introCard {
+      width: min(92vw, 760px);
+      text-align: center;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.24);
+      background: rgba(16, 10, 20, 0.7);
+      border-radius: 18px;
+      padding: 24px 18px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 24px 80px rgba(255, 70, 140, .25);
+    }
+    #introText {
+      font-size: clamp(22px, 3.2vw, 38px);
+      line-height: 1.3;
+      font-weight: 800;
+      letter-spacing: .2px;
+      margin: 0 0 18px 0;
+    }
+    #introOk {
+      border: 1px solid rgba(255,255,255,.24);
+      background: linear-gradient(180deg, #ff71b1, #ff4d9a);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    #introOverlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .35s ease;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="romanceGlow"></div>
+  <div id="sparkleLayer"></div>
+  <div id="introOverlay">
+    <div id="introCard">
+      <p id="introText">Decirte que sos mi mundo me parecio poco, por eso te digo que sos mi universo. TE AMO MUCHO<br>Feliz San Valentin.</p>
+      <button id="introOk">Explorar mundos</button>
+    </div>
+  </div>
+
+
+  <button id="backBtn">â† Volver</button>
+  <button id="pickPhotosBtn">Cargar carpeta photos</button>
+  <input id="localPhotosInput" type="file" accept=".jpg,.jpeg,.png,.webp" webkitdirectory directory multiple style="display:none" />
+  <div id="quoteCard"></div>
+
+  <script type="module">
+    import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js?module";
+    import { OrbitControls } from "https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js?module";
+
+    // =========================
+    // 1) CONFIG: planetas + fotos
+    // =========================
+    const WORLDS = [
+      {
+        id: "mercurio",
+        name: "Mercurio",
+        emoji: "☄️",
+        phrase: "Hasta en los dias mas veloces, mi lugar favorito siempre es a tu lado.",
+        color: 0xb8b1aa,
+        radius: 0.7,
+        ring: false,
+        position: new THREE.Vector3(-4.0, 0.6, -2.2),
+        photos: [
+          "photos/mercurio-1.jpg",
+          "photos/mercurio-2.jpg",
+          "photos/mercurio-3.jpg",
+          "photos/mercurio-4.jpg",
+          "photos/mercurio-5.jpg",
+        ],
+      },
+      {
+        id: "venus",
+        name: "Venus",
+        emoji: "💛",
+        phrase: "Tu luz es tan bonita que hasta Venus se queda corto cuando te mira.",
+        color: 0xf2c98b,
+        radius: 0.92,
+        ring: false,
+        position: new THREE.Vector3(-7.4, 1.5, -4.1),
+        photos: [
+          "photos/venus-1.jpg",
+          "photos/venus-2.jpg",
+          "photos/venus-3.jpg",
+          "photos/venus-4.jpg",
+          "photos/venus-5.jpg",
+        ],
+      },
+      {
+        id: "tierra",
+        name: "Tierra",
+        emoji: "🌍",
+        phrase: "Mi hogar no es un lugar, mi hogar es abrazarte y quedarme contigo.",
+        color: 0x4b8dff,
+        radius: 1.0,
+        ring: false,
+        position: new THREE.Vector3(-8.8, -1.0, 1.1),
+        photos: [
+          "photos/tierra-1.jpg",
+          "photos/tierra-2.jpg",
+          "photos/tierra-3.jpg",
+          "photos/tierra-4.jpg",
+          "photos/tierra-5.jpg",
+        ],
+      },
+      {
+        id: "marte",
+        name: "Marte",
+        emoji: "🔴",
+        phrase: "Si me pierdo en cualquier galaxia, que sea en tu sonrisa y en tus besos.",
+        color: 0xd36a4a,
+        radius: 0.82,
+        ring: false,
+        position: new THREE.Vector3(-4.8, -2.4, 5.8),
+        photos: [
+          "photos/marte-1.jpg",
+          "photos/marte-2.jpg",
+          "photos/marte-3.jpg",
+          "photos/marte-4.jpg",
+          "photos/marte-5.jpg",
+        ],
+      },
+      {
+        id: "jupiter",
+        name: "Jupiter",
+        emoji: "🟠",
+        phrase: "Mi amor por vos es gigante, inmenso, y crece un poquito mas cada dia.",
+        color: 0xd8a774,
+        radius: 1.9,
+        ring: false,
+        position: new THREE.Vector3(6.2, -2.0, 8.8),
+        photos: [
+          "photos/jupiter-1.jpg",
+          "photos/jupiter-2.jpg",
+          "photos/jupiter-3.jpg",
+          "photos/jupiter-4.jpg",
+          "photos/jupiter-5.jpg",
+        ],
+      },
+      {
+        id: "saturno",
+        name: "Saturno",
+        emoji: "🪐",
+        phrase: "Si Saturno tiene anillos, yo te elijo a vos como mi promesa infinita.",
+        color: 0xe6d2a1,
+        radius: 1.65,
+        ring: true,
+        position: new THREE.Vector3(10.4, 0.8, 2.8),
+        photos: [
+          "photos/saturno-1.jpg",
+          "photos/saturno-2.jpg",
+          "photos/saturno-3.jpg",
+          "photos/saturno-4.jpg",
+          "photos/saturno-5.jpg",
+        ],
+      },
+      {
+        id: "urano",
+        name: "Urano",
+        emoji: "🩵",
+        phrase: "Contigo, hasta los dias frios se sienten tibios y llenos de amor.",
+        color: 0x8cd9de,
+        radius: 1.25,
+        ring: true,
+        position: new THREE.Vector3(8.2, 3.6, -5.6),
+        photos: [
+          "photos/urano-1.jpg",
+          "photos/urano-2.jpg",
+          "photos/urano-3.jpg",
+          "photos/urano-4.jpg",
+          "photos/urano-5.jpg",
+        ],
+      },
+      {
+        id: "neptuno",
+        name: "Neptuno",
+        emoji: "🔵",
+        phrase: "Aunque el universo sea enorme, mi corazon siempre encuentra tu nombre.",
+        color: 0x3c6ef5,
+        radius: 1.22,
+        ring: false,
+        position: new THREE.Vector3(4.4, 4.4, -9.0),
+        photos: [
+          "photos/neptuno-1.jpg",
+          "photos/neptuno-2.jpg",
+          "photos/neptuno-3.jpg",
+          "photos/neptuno-4.jpg",
+          "photos/neptuno-5.jpg",
+        ],
+      },
+    ];
+
+    // =========================
+    // 2) Setup escena
+    // =========================
+    const container = document.getElementById("app");
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setClearColor(0x020611, 1);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x000008, 0.03);
+
+    const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 200);
+    camera.position.set(0, 2.5, 12);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.rotateSpeed = 0.7;
+    controls.zoomSpeed = 0.9;
+    controls.minDistance = 6;
+    controls.maxDistance = 22;
+    controls.enablePan = false;
+    controls.enabled = false;
+
+    // Luces
+    const key = new THREE.DirectionalLight(0xffffff, 1.2);
+    key.position.set(6, 10, 6);
+    scene.add(key);
+    scene.add(new THREE.AmbientLight(0x9fb4ff, 0.55));
+    scene.add(new THREE.AmbientLight(0xff6aa8, 0.24));
+    const valentineLight = new THREE.PointLight(0xff4f9a, 1.0, 40, 1.7);
+    valentineLight.position.set(0, 4, 0);
+    scene.add(valentineLight);
+
+    // Fondo estrellas
+    function makeStarfield(count = 1200) {
+      const geo = new THREE.BufferGeometry();
+      const positions = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        const r = 70 * Math.cbrt(Math.random());
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        positions[i * 3 + 0] = r * Math.sin(phi) * Math.cos(theta);
+        positions[i * 3 + 1] = r * Math.cos(phi);
+        positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+      }
+      geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      const mat = new THREE.PointsMaterial({ size: 0.06, transparent: true, opacity: 0.9 });
+      return new THREE.Points(geo, mat);
+    }
+    const starfield = makeStarfield();
+    scene.add(starfield);
+
+    // PartÃ­culas â€œcorazoncitosâ€ (sutil)
+    function makeHeartTexture() {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const g = c.getContext("2d");
+      g.clearRect(0, 0, 128, 128);
+      g.translate(64, 70);
+      g.beginPath();
+      g.moveTo(0, 24);
+      g.bezierCurveTo(28, 2, 42, -22, 0, -42);
+      g.bezierCurveTo(-42, -22, -28, 2, 0, 24);
+      g.closePath();
+      const grad = g.createRadialGradient(0, -8, 5, 0, -8, 44);
+      grad.addColorStop(0, "rgba(255,220,235,1)");
+      grad.addColorStop(0.45, "rgba(255,120,170,0.96)");
+      grad.addColorStop(1, "rgba(255,70,130,0.9)");
+      g.fillStyle = grad;
+      g.fill();
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const heartTexture = makeHeartTexture();
+
+    function makeFlameTexture() {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const g = c.getContext("2d");
+      const grad = g.createRadialGradient(64, 64, 6, 64, 64, 64);
+      grad.addColorStop(0, "rgba(255,255,255,1)");
+      grad.addColorStop(0.2, "rgba(255,220,238,0.98)");
+      grad.addColorStop(0.5, "rgba(255,125,182,0.9)");
+      grad.addColorStop(0.8, "rgba(255,70,150,0.38)");
+      grad.addColorStop(1, "rgba(255,70,150,0)");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 128, 128);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const flameTexture = makeFlameTexture();
+
+    function makeHearts(count = 380) {
+      const geo = new THREE.BufferGeometry();
+      const positions = new Float32Array(count * 3);
+      const speeds = new Float32Array(count);
+      for (let i = 0; i < count; i++) {
+        positions[i * 3 + 0] = (Math.random() - 0.5) * 18;
+        positions[i * 3 + 1] = (Math.random() - 0.5) * 12;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 18;
+        speeds[i] = 0.25 + Math.random() * 0.75;
+      }
+      geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute("aSpeed", new THREE.BufferAttribute(speeds, 1));
+      const mat = new THREE.PointsMaterial({
+        size: 0.16,
+        map: heartTexture,
+        alphaTest: 0.2,
+        transparent: true,
+        opacity: 0.86,
+        depthWrite: false
+      });
+      const pts = new THREE.Points(geo, mat);
+      pts.userData.isHearts = true;
+      return pts;
+    }
+    const hearts = makeHearts();
+    scene.add(hearts);
+
+    // Polvo rosa sutil en todo el universo (no invasivo)
+    function makeRoseDust(count = 900) {
+      const geo = new THREE.BufferGeometry();
+      const positions = new Float32Array(count * 3);
+      const sizes = new Float32Array(count);
+      const alphas = new Float32Array(count);
+      for (let i = 0; i < count; i++) {
+        const r = 75 * Math.cbrt(Math.random());
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        positions[i * 3 + 0] = r * Math.sin(phi) * Math.cos(theta);
+        positions[i * 3 + 1] = r * Math.cos(phi);
+        positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+        sizes[i] = 0.015 + Math.random() * 0.025;
+        alphas[i] = 0.08 + Math.random() * 0.12;
+      }
+      geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+      geo.setAttribute("aAlpha", new THREE.BufferAttribute(alphas, 1));
+
+      const mat = new THREE.PointsMaterial({
+        color: 0xff86bf,
+        size: 0.03,
+        transparent: true,
+        opacity: 0.16,
+        depthWrite: false
+      });
+      const pts = new THREE.Points(geo, mat);
+      pts.userData.baseOpacity = 0.16;
+      return pts;
+    }
+    const roseDust = makeRoseDust();
+    scene.add(roseDust);
+
+    // =========================
+    // 3) Planetas clickeables
+    // =========================
+    const planetGroup = new THREE.Group();
+    scene.add(planetGroup);
+
+    // Sol central con forma de corazon
+    function createHeartSun() {
+      const shape = new THREE.Shape();
+      shape.moveTo(0, -0.9);
+      shape.bezierCurveTo(1.2, -2.2, 4.1, -0.4, 0, 2.8);
+      shape.bezierCurveTo(-4.1, -0.4, -1.2, -2.2, 0, -0.9);
+
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: 1.1,
+        bevelEnabled: true,
+        bevelSegments: 6,
+        steps: 1,
+        bevelSize: 0.26,
+        bevelThickness: 0.24
+      });
+      geo.center();
+
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0xff4f98,
+        emissive: 0xff2f78,
+        emissiveIntensity: 1.25,
+        roughness: 0.26,
+        metalness: 0.08
+      });
+      const heart = new THREE.Mesh(geo, mat);
+      heart.scale.setScalar(0.52);
+      heart.rotation.x = -0.16;
+      heart.userData.spinSpeed = 0.003;
+
+      const coreGeo = new THREE.SphereGeometry(1.05, 36, 36);
+      const coreMat = new THREE.MeshBasicMaterial({
+        color: 0xffb4d6,
+        transparent: true,
+        opacity: 0.32,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const core = new THREE.Mesh(coreGeo, coreMat);
+      heart.add(core);
+      heart.userData.core = core;
+
+      const haloGeo = new THREE.SphereGeometry(2.45, 40, 40);
+      const haloMat = new THREE.MeshBasicMaterial({
+        color: 0xff7bb7,
+        transparent: true,
+        opacity: 0.22,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const halo = new THREE.Mesh(haloGeo, haloMat);
+      heart.add(halo);
+      heart.userData.halo = halo;
+
+      const flameCount = 760;
+      const flameGeo = new THREE.BufferGeometry();
+      const flamePositions = new Float32Array(flameCount * 3);
+      const flameDirs = new Float32Array(flameCount * 3);
+      const flameRadii = new Float32Array(flameCount);
+      const flamePhases = new Float32Array(flameCount);
+      const flameSpeeds = new Float32Array(flameCount);
+      const flameColors = new Float32Array(flameCount * 3);
+
+      for (let i = 0; i < flameCount; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const dx = Math.sin(phi) * Math.cos(theta);
+        const dy = Math.cos(phi) * 1.35;
+        const dz = Math.sin(phi) * Math.sin(theta);
+        const len = Math.hypot(dx, dy, dz) || 1;
+        const nx = dx / len;
+        const ny = dy / len;
+        const nz = dz / len;
+
+        const r = 1.35 + Math.random() * 0.95;
+        flameDirs[i * 3 + 0] = nx;
+        flameDirs[i * 3 + 1] = ny;
+        flameDirs[i * 3 + 2] = nz;
+        flameRadii[i] = r;
+        flamePhases[i] = Math.random() * Math.PI * 2;
+        flameSpeeds[i] = 1.2 + Math.random() * 2.2;
+
+        flamePositions[i * 3 + 0] = nx * r;
+        flamePositions[i * 3 + 1] = ny * r;
+        flamePositions[i * 3 + 2] = nz * r;
+
+        const warm = Math.random();
+        flameColors[i * 3 + 0] = 1.0;
+        flameColors[i * 3 + 1] = 0.52 + warm * 0.36;
+        flameColors[i * 3 + 2] = 0.72 + warm * 0.24;
+      }
+
+      flameGeo.setAttribute("position", new THREE.BufferAttribute(flamePositions, 3));
+      flameGeo.setAttribute("aDir", new THREE.BufferAttribute(flameDirs, 3));
+      flameGeo.setAttribute("aRadius", new THREE.BufferAttribute(flameRadii, 1));
+      flameGeo.setAttribute("aPhase", new THREE.BufferAttribute(flamePhases, 1));
+      flameGeo.setAttribute("aSpeed", new THREE.BufferAttribute(flameSpeeds, 1));
+      flameGeo.setAttribute("color", new THREE.BufferAttribute(flameColors, 3));
+
+      const flameMat = new THREE.PointsMaterial({
+        size: 0.32,
+        map: flameTexture,
+        transparent: true,
+        opacity: 0.92,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexColors: true
+      });
+      const flames = new THREE.Points(flameGeo, flameMat);
+      heart.add(flames);
+      heart.userData.flames = flames;
+
+      const sunlight = new THREE.PointLight(0xff5aa3, 2.2, 50, 1.5);
+      sunlight.position.set(0, 0, 0);
+      heart.add(sunlight);
+      heart.userData.light = sunlight;
+
+      return heart;
+    }
+
+    const heartSun = createHeartSun();
+    planetGroup.add(heartSun);
+
+    function createPlanetTexture(world) {
+      const size = 1024;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      function fillGradient(top, mid, bottom) {
+        const g = ctx.createLinearGradient(0, 0, 0, size);
+        g.addColorStop(0, top);
+        g.addColorStop(0.5, mid);
+        g.addColorStop(1, bottom);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, size, size);
+      }
+
+      function addBands(colors, minH = 20, maxH = 58, alpha = 0.24) {
+        let y = 0;
+        while (y < size) {
+          const h = minH + Math.random() * (maxH - minH);
+          const c = colors[Math.floor(Math.random() * colors.length)];
+          ctx.fillStyle = c;
+          ctx.globalAlpha = alpha + Math.random() * 0.18;
+          ctx.fillRect(0, y, size, h);
+          y += h;
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function addNoise(alpha = 0.08) {
+        const image = ctx.getImageData(0, 0, size, size);
+        const data = image.data;
+        for (let i = 0; i < data.length; i += 4) {
+          const n = (Math.random() - 0.5) * 40;
+          data[i] = Math.max(0, Math.min(255, data[i] + n));
+          data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + n));
+          data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + n));
+        }
+        ctx.globalAlpha = alpha;
+        ctx.putImageData(image, 0, 0);
+        ctx.globalAlpha = 1;
+      }
+
+      function addSoftEllipse(x, y, w, h, color, a = 0.45) {
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.ellipse(x, y, w, h, Math.random() * Math.PI, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      switch (world.id) {
+        case "mercurio":
+          fillGradient("#8f8881", "#b0a89e", "#7f7a74");
+          for (let i = 0; i < 34; i++) addSoftEllipse(Math.random() * size, Math.random() * size, 18 + Math.random() * 60, 18 + Math.random() * 60, "#5d5955", 0.35);
+          for (let i = 0; i < 26; i++) addSoftEllipse(Math.random() * size, Math.random() * size, 10 + Math.random() * 28, 10 + Math.random() * 28, "#d2cac0", 0.24);
+          break;
+        case "venus":
+          fillGradient("#f0cd92", "#d6ad71", "#c49964");
+          addBands(["#eecf9e", "#d9b27d", "#b98d5d"], 34, 86, 0.2);
+          for (let i = 0; i < 24; i++) addSoftEllipse(Math.random() * size, Math.random() * size, 80 + Math.random() * 180, 24 + Math.random() * 46, "#fff0c6", 0.12);
+          break;
+        case "tierra":
+          fillGradient("#2f6fd8", "#3d8df2", "#285fb6");
+          for (let i = 0; i < 18; i++) addSoftEllipse(Math.random() * size, Math.random() * size, 90 + Math.random() * 220, 40 + Math.random() * 120, "#5aa35c", 0.5);
+          for (let i = 0; i < 8; i++) addSoftEllipse(Math.random() * size, Math.random() * size, 60 + Math.random() * 140, 20 + Math.random() * 55, "#c6b38a", 0.28);
+          for (let i = 0; i < 20; i++) addSoftEllipse(Math.random() * size, Math.random() * size, 100 + Math.random() * 260, 26 + Math.random() * 70, "#ffffff", 0.16);
+          addSoftEllipse(size * 0.5, size * 0.07, 260, 80, "#eaf4ff", 0.34);
+          addSoftEllipse(size * 0.5, size * 0.93, 260, 80, "#eaf4ff", 0.3);
+          break;
+        case "marte":
+          fillGradient("#b6573e", "#cf6d4c", "#8f3f2d");
+          addBands(["#d98862", "#bf6448", "#8f3e2f"], 26, 70, 0.22);
+          for (let i = 0; i < 18; i++) addSoftEllipse(Math.random() * size, Math.random() * size, 20 + Math.random() * 90, 20 + Math.random() * 90, "#6c2f24", 0.24);
+          for (let i = 0; i < 12; i++) addSoftEllipse(Math.random() * size, Math.random() * size, 16 + Math.random() * 52, 16 + Math.random() * 52, "#e9b08e", 0.2);
+          break;
+        case "jupiter":
+          fillGradient("#c49a6b", "#d7b287", "#ad7f53");
+          addBands(["#e7d2b3", "#cfa77d", "#b38258", "#9f6f4a"], 20, 62, 0.34);
+          addSoftEllipse(size * 0.72, size * 0.62, 130, 80, "#b35a44", 0.62);
+          addSoftEllipse(size * 0.72, size * 0.62, 165, 105, "#d69b7f", 0.22);
+          break;
+        case "saturno":
+          fillGradient("#dac28f", "#ccb27e", "#b79a6a");
+          addBands(["#f0dfb6", "#ddc08e", "#b99662"], 18, 52, 0.3);
+          for (let i = 0; i < 12; i++) addSoftEllipse(Math.random() * size, Math.random() * size, 100 + Math.random() * 220, 18 + Math.random() * 34, "#fff2cf", 0.12);
+          break;
+        case "urano":
+          fillGradient("#95d7dd", "#7bc7d0", "#62afb8");
+          addBands(["#a9e5ea", "#7fcbd4", "#5daeb9"], 26, 72, 0.15);
+          break;
+        case "neptuno":
+          fillGradient("#365fdb", "#3a72ee", "#2448b4");
+          addBands(["#5f8df5", "#3b6dde", "#2f55b7"], 24, 66, 0.16);
+          for (let i = 0; i < 10; i++) addSoftEllipse(Math.random() * size, Math.random() * size, 90 + Math.random() * 190, 20 + Math.random() * 45, "#9ebcff", 0.14);
+          break;
+        default:
+          fillGradient("#9aa2b5", "#7e8aa1", "#66718b");
+      }
+
+      addNoise(0.08);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const planets = [];
+    function makePlanet(world) {
+      const geo = new THREE.SphereGeometry(world.radius, 48, 48);
+      const planetMap = createPlanetTexture(world);
+      const mat = new THREE.MeshStandardMaterial({
+        color: world.color,
+        map: planetMap,
+        roughness: 0.45,
+        metalness: 0.12,
+        emissive: new THREE.Color(world.color).multiplyScalar(0.12),
+        emissiveIntensity: 0.7,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.copy(world.position);
+      mesh.userData.world = world;
+
+      if (world.ring) {
+        const ringGeo = new THREE.TorusGeometry(world.radius * 1.65, world.id === "saturno" ? 0.12 : 0.05, 12, 120);
+        const ringMat = new THREE.MeshStandardMaterial({
+          color: world.id === "saturno" ? 0xf6e6c9 : 0xc8f5ff,
+          transparent: true,
+          opacity: world.id === "saturno" ? 0.4 : 0.24,
+          roughness: 0.2,
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = world.id === "urano" ? Math.PI / 2 : Math.PI / 2.8;
+        ring.rotation.y = Math.PI / 7;
+        mesh.add(ring);
+        mesh.userData.ring = ring;
+      }
+
+      const glowGeo = new THREE.SphereGeometry(world.radius * 1.25, 32, 32);
+      const glowMat = new THREE.MeshBasicMaterial({
+        color: world.color,
+        transparent: true,
+        opacity: 0.24,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const outerGlow = new THREE.Mesh(glowGeo, glowMat);
+      mesh.add(outerGlow);
+      mesh.userData.outerGlow = outerGlow;
+
+      planetGroup.add(mesh);
+      planets.push(mesh);
+      return mesh;
+    }
+    WORLDS.forEach(makePlanet);
+
+    // =========================
+    // 4) â€œEntrar al mundoâ€ (warp)
+    // =========================
+    const hoverPill = document.getElementById("hoverPill");
+    const hintText = document.getElementById("hintText");
+    const backBtn = document.getElementById("backBtn");
+    const pickPhotosBtn = document.getElementById("pickPhotosBtn");
+    const localPhotosInput = document.getElementById("localPhotosInput");
+    const quoteCard = document.getElementById("quoteCard");
+    const introOverlay = document.getElementById("introOverlay");
+    const introOk = document.getElementById("introOk");
+    let introAccepted = false;
+
+    function setHoverText(text) {
+      if (hoverPill) hoverPill.textContent = text;
+    }
+
+    function setHintText(text) {
+      if (hintText) hintText.textContent = text;
+    }
+
+    function isInteractionEnabled() {
+      return introAccepted || !introOverlay || introOverlay.classList.contains("hidden");
+    }
+
+    function acceptIntro() {
+      introAccepted = true;
+      controls.enabled = true;
+      if (introOverlay) introOverlay.classList.add("hidden");
+      setHoverText("Haz click en un planeta");
+      setHintText("Arrastra para mover • Zoom con rueda o pinza • Haz click en un planeta para entrar a su mundo");
+      renderer.domElement.style.cursor = "grab";
+      enableLocalPhotoPickerIfNeeded();
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let hovered = null;
+    let hoveredEnvelope = null;
+    let activeEnvelope = null;
+
+    let state = "universe"; // "universe" | "entering" | "world"
+    let activeWorld = null;
+
+    if (introOk) introOk.addEventListener("click", acceptIntro);
+    if (introOverlay) {
+      introOverlay.addEventListener("click", (e) => {
+        if (e.target === introOverlay) acceptIntro();
+      });
+    } else {
+      // Si no existe intro en el HTML, habilitar interaccion directa
+      acceptIntro();
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (!introAccepted && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        acceptIntro();
+      }
+    });
+
+    // Grupo que existe SOLO dentro del mundo (interior + fotos)
+    const worldGroup = new THREE.Group();
+    worldGroup.visible = false;
+    scene.add(worldGroup);
+
+    const texLoader = new THREE.TextureLoader();
+    const localPhotoUrls = new Map();
+
+    function normalizePhotoKey(name) {
+      return String(name || "").replace(/^.*[\\/]/, "").toLowerCase();
+    }
+
+    function enableLocalPhotoPickerIfNeeded() {
+      if (window.location.protocol !== "file:") return;
+      if (pickPhotosBtn) pickPhotosBtn.style.display = "block";
+      setHintText("Presiona 'Cargar carpeta photos' para habilitar fotos locales.");
+    }
+
+    function registerLocalPhotos(fileList) {
+      for (const [_, url] of localPhotoUrls) URL.revokeObjectURL(url);
+      localPhotoUrls.clear();
+      const files = Array.from(fileList || []);
+      files.forEach((file) => {
+        const key = normalizePhotoKey(file.name);
+        localPhotoUrls.set(key, URL.createObjectURL(file));
+      });
+      if (localPhotoUrls.size > 0) {
+        setHintText(`Fotos locales cargadas (${localPhotoUrls.size}) • Haz click en un planeta para entrar.`);
+      }
+    }
+
+    if (pickPhotosBtn && localPhotosInput) {
+      pickPhotosBtn.addEventListener("click", () => localPhotosInput.click());
+      localPhotosInput.addEventListener("change", () => registerLocalPhotos(localPhotosInput.files));
+    }
+
+    function loadTextureWithFallbacks(src, onLoad, onError) {
+      const localKey = normalizePhotoKey(src);
+      if (localPhotoUrls.has(localKey)) {
+        texLoader.load(localPhotoUrls.get(localKey), onLoad, undefined, () => onError?.());
+        return;
+      }
+
+      const clean = String(src).replace(/\\/g, "/").replace(/^\.?\//, "");
+      const basePath = window.location.pathname.replace(/[^/]*$/, "");
+      const candidates = [
+        clean,
+        `./${clean}`,
+        `${basePath}${clean}`,
+        new URL(clean, window.location.href).href
+      ].filter((v, i, arr) => arr.indexOf(v) === i);
+
+      let index = 0;
+      const tryNext = () => {
+        if (index >= candidates.length) {
+          onError?.();
+          return;
+        }
+        const url = candidates[index++];
+        texLoader.load(url, onLoad, undefined, tryNext);
+      };
+      tryNext();
+    }
+
+    function setPointerFromEvent(e) {
+      pointer.set(
+        (e.clientX / innerWidth) * 2 - 1,
+        -(e.clientY / innerHeight) * 2 + 1
+      );
+    }
+
+    function pickPlanet() {
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(planets, true);
+      if (hits[0]) {
+        let node = hits[0].object;
+        while (node && !planets.includes(node)) node = node.parent;
+        if (node) return node;
+      }
+
+      // Fallback: seleccion por cercania en pantalla para dispositivos donde el raycast falla
+      let best = null;
+      let bestDist = Infinity;
+      for (const planet of planets) {
+        const ndc = planet.position.clone().project(camera);
+        if (ndc.z < -1 || ndc.z > 1) continue;
+        const dx = ndc.x - pointer.x;
+        const dy = ndc.y - pointer.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < bestDist) {
+          bestDist = d2;
+          best = planet;
+        }
+      }
+      return bestDist < 0.05 ? best : null;
+    }
+
+    function getEnvelopeItemFromHit(obj) {
+      let node = obj;
+      while (node) {
+        if (node.userData?.envelopeItem) return node.userData.envelopeItem;
+        node = node.parent;
+      }
+      return null;
+    }
+
+    function pickEnvelope() {
+      const envelopeItems = worldGroup.userData.envelopeItems || [];
+      const hitMeshes = envelopeItems.flatMap((it) => it.hitMeshes || []);
+      if (hitMeshes.length === 0) return null;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(hitMeshes, true);
+      if (!hits[0]) return null;
+      return getEnvelopeItemFromHit(hits[0].object);
+    }
+
+    function applyHoverEffect(obj) {
+      planets.forEach(p => p.scale.setScalar(1));
+      if (obj) obj.scale.setScalar(1.08);
+    }
+
+    function updateHoverUI(obj) {
+      if (!obj || state !== "universe") {
+        setHoverText(
+          state === "world"
+            ? `${activeWorld?.emoji ?? "ðŸª"} Dentro de ${activeWorld?.name ?? "un mundo"}`
+            : "Haz click en un planeta"
+        );
+        return;
+      }
+      const w = obj.userData.world;
+      setHoverText(`${w.emoji} ${w.name} — haz click para entrar`);
+    }
+
+    // CÃ¡mara: guardamos posiciÃ³n para volver
+    const cameraHome = {
+      pos: camera.position.clone(),
+      target: controls.target.clone()
+    };
+
+    // AnimaciÃ³n simple (ease in-out)
+    function easeInOut(t) {
+      return t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+    }
+
+    let anim = null; // {t0, dur, fromPos, toPos, fromTarget, toTarget, onDone}
+
+    function animateCameraTo(toPos, toTarget, dur = 1.4, onDone) {
+      anim = {
+        t0: performance.now(),
+        dur,
+        fromPos: camera.position.clone(),
+        toPos: toPos.clone(),
+        fromTarget: controls.target.clone(),
+        toTarget: toTarget.clone(),
+        onDone
+      };
+    }
+
+    function clearWorldGroup() {
+      // liberar texturas/materiales para evitar leaks
+      activeEnvelope = null;
+      while (worldGroup.children.length) {
+        const child = worldGroup.children.pop();
+        child.traverse?.((obj) => {
+          if (obj.material) {
+            if (obj.material.map) obj.material.map.dispose?.();
+            obj.material.dispose?.();
+          }
+          if (obj.geometry) obj.geometry.dispose?.();
+        });
+      }
+    }
+
+    function buildInsideWorld(world) {
+      clearWorldGroup();
+      worldGroup.userData.envelopeItems = [];
+
+      // â€œInteriorâ€ del planeta: una esfera gigante vista por dentro
+      const domeGeo = new THREE.SphereGeometry(10, 48, 48);
+      const domeMat = new THREE.MeshBasicMaterial({
+        color: world.color,
+        side: THREE.BackSide,
+        transparent: true,
+        opacity: 0.22
+      });
+      const dome = new THREE.Mesh(domeGeo, domeMat);
+      worldGroup.add(dome);
+
+      // Brillitos adentro
+      const innerStars = makeStarfield(700);
+      innerStars.material.size = 0.05;
+      innerStars.material.opacity = 0.75;
+      worldGroup.add(innerStars);
+
+      // 5 fotos como â€œcuadrosâ€ en cÃ­rculo
+      const radius = 4.2;
+      const planeW = 2.2;
+      const planeH = 2.2;
+
+      world.photos.forEach((src, i) => {
+        const angle = (i / world.photos.length) * Math.PI * 2;
+        const px = Math.cos(angle) * radius;
+        const py = 0.45;
+        const pz = Math.sin(angle) * radius;
+
+        const geo = new THREE.PlaneGeometry(planeW, planeH, 1, 1);
+        const mat = new THREE.MeshBasicMaterial({
+          transparent: true,
+          opacity: 0.18
+        });
+
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(px, py + 0.02, pz);
+        mesh.lookAt(0, py, 0);
+        mesh.scale.setScalar(0.6);
+        mesh.userData.appearDelay = i * 0.08;
+        mesh.userData.appearT0 = performance.now();
+        mesh.userData.basePos = new THREE.Vector3(px, py, pz);
+        mesh.userData.forwardDir = new THREE.Vector3(0, 0.8, 0).sub(new THREE.Vector3(px, py, pz)).normalize();
+        mesh.userData.fitW = 1;
+        mesh.userData.fitH = 1;
+
+        // Borde luminoso (otro plano apenas atrÃ¡s)
+        const borderGeo = new THREE.PlaneGeometry(planeW * 1.06, planeH * 1.06);
+        const borderMat = new THREE.MeshBasicMaterial({
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.16,
+          blending: THREE.AdditiveBlending
+        });
+        const border = new THREE.Mesh(borderGeo, borderMat);
+        border.position.z = -0.02;
+        mesh.add(border);
+
+        const envelope = new THREE.Group();
+        envelope.position.set(px, py, pz);
+        envelope.lookAt(0, py, 0);
+
+        const envBody = new THREE.Mesh(
+          new THREE.PlaneGeometry(planeW * 0.9, planeH * 0.62),
+          new THREE.MeshBasicMaterial({
+            color: 0xffd5e8,
+            transparent: true,
+            opacity: 0.96,
+            side: THREE.DoubleSide
+          })
+        );
+        envBody.position.y = -0.17;
+        envelope.add(envBody);
+
+        const envPocket = new THREE.Mesh(
+          new THREE.PlaneGeometry(planeW * 0.86, planeH * 0.42),
+          new THREE.MeshBasicMaterial({
+            color: 0xffbdd9,
+            transparent: true,
+            opacity: 0.96,
+            side: THREE.DoubleSide
+          })
+        );
+        envPocket.position.y = -0.22;
+        envPocket.position.z = 0.01;
+        envelope.add(envPocket);
+
+        const flapShape = new THREE.Shape();
+        const fw = planeW * 0.44;
+        const fh = planeH * 0.28;
+        flapShape.moveTo(-fw, 0);
+        flapShape.lineTo(fw, 0);
+        flapShape.lineTo(0, fh);
+        flapShape.closePath();
+        const flapGeo = new THREE.ShapeGeometry(flapShape);
+        const flapPivot = new THREE.Group();
+        flapPivot.position.set(0, 0.02, 0.02);
+        const flap = new THREE.Mesh(
+          flapGeo,
+          new THREE.MeshBasicMaterial({
+            color: 0xff9ec7,
+            transparent: true,
+            opacity: 0.98,
+            side: THREE.DoubleSide
+          })
+        );
+        flap.position.y = 0.01;
+        flapPivot.add(flap);
+        envelope.add(flapPivot);
+
+        const seal = new THREE.Mesh(
+          new THREE.CircleGeometry(0.085, 18),
+          new THREE.MeshBasicMaterial({ color: 0xff6cab, transparent: true, opacity: 0.96 })
+        );
+        seal.position.set(0, -0.08, 0.03);
+        envelope.add(seal);
+
+        const item = {
+          isOpen: false,
+          openT: 0,
+          photoMesh: mesh,
+          envelopeGroup: envelope,
+          flapPivot,
+          hitMeshes: [envBody, envPocket, flap, seal, mesh]
+        };
+        mesh.userData.envelopeItem = item;
+        envBody.userData.envelopeItem = item;
+        envPocket.userData.envelopeItem = item;
+        flap.userData.envelopeItem = item;
+        seal.userData.envelopeItem = item;
+        worldGroup.userData.envelopeItems.push(item);
+
+        // Cargar textura
+        loadTextureWithFallbacks(
+          src,
+          (tex) => {
+            tex.colorSpace = THREE.SRGBColorSpace;
+            mat.map = tex;
+            mat.needsUpdate = true;
+            // Mantener foto completa (sin recortes) respetando su proporcion
+            const iw = tex.image?.width || 1;
+            const ih = tex.image?.height || 1;
+            const aspect = iw / ih;
+            if (aspect >= 1) {
+              mesh.userData.fitW = 1;
+              mesh.userData.fitH = 1 / aspect;
+            } else {
+              mesh.userData.fitW = aspect;
+              mesh.userData.fitH = 1;
+            }
+          },
+          () => {
+            // fallback si no existe o no se puede cargar
+            const canvas = document.createElement("canvas");
+            canvas.width = 512; canvas.height = 512;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "rgba(255,255,255,0.08)";
+            ctx.fillRect(0, 0, 512, 512);
+            ctx.fillStyle = "white";
+            ctx.font = "bold 26px system-ui";
+            ctx.fillText("Pone tu foto", 150, 250);
+            ctx.font = "16px system-ui";
+            ctx.fillText(src, 40, 290);
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            mat.map = tex;
+            mat.needsUpdate = true;
+
+            if (window.location.protocol === "file:") {
+              setHintText("No se pudo cargar la foto. Usa 'Cargar carpeta photos' o ejecuta servidor local.");
+            }
+          }
+        );
+
+        worldGroup.add(mesh);
+        worldGroup.add(envelope);
+      });
+    }
+
+    function enterWorld(world) {
+      if (state !== "universe") return;
+      state = "entering";
+      activeWorld = world;
+
+      setHoverText(`${world.emoji} Entrando a ${world.name}...`);
+      setHintText("Warp activado â€¢ Preparando recuerdos");
+
+      // deshabilitamos controles durante el vuelo
+      controls.enabled = false;
+
+      // guardamos home si es la primera vez que entramos
+      cameraHome.pos.copy(camera.position);
+      cameraHome.target.copy(controls.target);
+
+      // Queremos ubicarnos â€œfrenteâ€ al planeta
+      const planetPos = world.position.clone();
+      const dir = planetPos.clone().sub(camera.position).normalize();
+
+      // Punto antes de â€œentrarâ€
+      const approachPos = planetPos.clone().sub(dir.multiplyScalar(world.radius * 3.2));
+      const approachTarget = planetPos.clone();
+
+      // Vuelo hasta el planeta
+      animateCameraTo(approachPos, approachTarget, 1.35, () => {
+        // â€œCruzar atmÃ³sferaâ€: mover cÃ¡mara al centro y cambiar escena al mundo interior
+        const intoPos = new THREE.Vector3(0, 0.8, 0.01);
+        const intoTarget = new THREE.Vector3(0, 0.8, -1);
+
+        // Preparamos el mundo interior (centrado)
+        buildInsideWorld(world);
+
+        // Ocultamos el universo y mostramos el interior (en el momento del â€œcruceâ€)
+        planetGroup.visible = false;
+        starfield.visible = false;
+        hearts.visible = false;
+        roseDust.visible = false;
+        scene.fog.density = 0.0;
+
+        worldGroup.visible = true;
+
+        // Teleport suave: movemos cÃ¡mara hacia una posiciÃ³n â€œadentroâ€
+        animateCameraTo(intoPos, intoTarget, 0.9, () => {
+          state = "world";
+          controls.enabled = true;
+          controls.minDistance = 2.5;
+          controls.maxDistance = 10;
+          controls.target.copy(new THREE.Vector3(0, 0.8, 0));
+          setHoverText(`${world.emoji} ${world.name} â€” tus 5 fotos en Ã³rbita`);
+          setHintText("Haz click en cada sobre para abrir la foto • Arrastra para mirar • Usa Volver para salir");
+          quoteCard.textContent = world.phrase || "";
+          quoteCard.classList.add("show");
+          backBtn.style.display = "block";
+        });
+      });
+    }
+
+    function exitWorld() {
+      if (state !== "world") return;
+      state = "entering";
+      backBtn.style.display = "none";
+      quoteCard.classList.remove("show");
+      setHoverText("ðŸš€ Volviendo al universo...");
+      setHintText("Regresando");
+
+      controls.enabled = false;
+
+      // Ocultamos interior y restauramos universo
+      worldGroup.visible = false;
+      planetGroup.visible = true;
+      starfield.visible = true;
+      hearts.visible = true;
+      roseDust.visible = true;
+      scene.fog.density = 0.03;
+      controls.minDistance = 6;
+      controls.maxDistance = 22;
+
+      // Volvemos a la posiciÃ³n guardada
+      animateCameraTo(cameraHome.pos, cameraHome.target, 1.2, () => {
+        state = "universe";
+        activeWorld = null;
+        controls.enabled = true;
+        quoteCard.textContent = "";
+        setHoverText("Haz click en un planeta");
+        setHintText("Arrastra para mover • Zoom con rueda o pinza • Haz click en un planeta para entrar a su mundo");
+      });
+    }
+
+    backBtn.addEventListener("click", exitWorld);
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") exitWorld();
+    });
+
+    // Hover / click (solo en universo)
+    window.addEventListener("pointermove", (e) => {
+      if (!isInteractionEnabled()) return;
+      setPointerFromEvent(e);
+      if (state === "universe") {
+        const hit = pickPlanet();
+        if (hit !== hovered) {
+          hovered = hit;
+          applyHoverEffect(hovered);
+          updateHoverUI(hovered);
+          renderer.domElement.style.cursor = hovered ? "pointer" : "grab";
+        }
+      } else if (state === "world") {
+        const envelope = pickEnvelope();
+        if (envelope !== hoveredEnvelope) {
+          hoveredEnvelope = envelope;
+          renderer.domElement.style.cursor = hoveredEnvelope ? "pointer" : "grab";
+        }
+      }
+    }, { passive: true });
+
+    function handlePrimaryTap(e) {
+      if (!isInteractionEnabled()) return;
+      setPointerFromEvent(e);
+      if (state === "universe") {
+        const hit = pickPlanet();
+        if (hit) enterWorld(hit.userData.world);
+        return;
+      }
+      if (state === "world") {
+        const envelope = pickEnvelope();
+        if (!envelope) return;
+        const items = worldGroup.userData.envelopeItems || [];
+        if (envelope.isOpen) {
+          envelope.isOpen = false;
+          if (activeEnvelope === envelope) activeEnvelope = null;
+          return;
+        }
+        items.forEach((it) => { it.isOpen = false; });
+        envelope.isOpen = true;
+        activeEnvelope = envelope;
+      }
+    }
+
+    window.addEventListener("click", handlePrimaryTap);
+
+    // =========================
+    // 5) Resize + animaciÃ³n
+    // =========================
+    addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    renderer.setClearColor(0x020611, 1);
+    });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // AnimaciÃ³n de cÃ¡mara si estÃ¡ activa
+      if (anim) {
+        const now = performance.now();
+        const u = Math.min(1, (now - anim.t0) / (anim.dur * 1000));
+        const k = easeInOut(u);
+
+        camera.position.lerpVectors(anim.fromPos, anim.toPos, k);
+        controls.target.lerpVectors(anim.fromTarget, anim.toTarget, k);
+
+        if (u >= 1) {
+          const done = anim.onDone;
+          anim = null;
+          done && done();
+        }
+      }
+
+      // Universo: flotaciÃ³n/rotaciÃ³n planetas
+      if (state === "universe" || state === "entering") {
+        valentineLight.position.set(Math.sin(t * 0.4) * 8, 3 + Math.sin(t * 1.2) * 1.4, Math.cos(t * 0.5) * 6);
+        valentineLight.intensity = 0.8 + (Math.sin(t * 2.0) * 0.2 + 0.2);
+        heartSun.rotation.y += heartSun.userData.spinSpeed;
+        heartSun.rotation.z = Math.PI + Math.sin(t * 0.6) * 0.08;
+        if (heartSun.userData.halo) {
+          const haloPulse = 1 + Math.sin(t * 2.3) * 0.08;
+          heartSun.userData.halo.scale.setScalar(haloPulse);
+          heartSun.userData.halo.material.opacity = 0.16 + (Math.sin(t * 2.3) * 0.06 + 0.06);
+        }
+        if (heartSun.userData.core) {
+          heartSun.userData.core.scale.setScalar(0.92 + Math.sin(t * 3.0) * 0.07);
+          heartSun.userData.core.material.opacity = 0.2 + (Math.sin(t * 3.0) * 0.05 + 0.05);
+        }
+        if (heartSun.userData.flames) {
+          const flames = heartSun.userData.flames;
+          const posAttr = flames.geometry.attributes.position;
+          const dirAttr = flames.geometry.attributes.aDir;
+          const radiusAttr = flames.geometry.attributes.aRadius;
+          const phaseAttr = flames.geometry.attributes.aPhase;
+          const speedAttr = flames.geometry.attributes.aSpeed;
+          for (let i = 0; i < posAttr.count; i++) {
+            const phase = phaseAttr.getX(i);
+            const speed = speedAttr.getX(i);
+            const baseR = radiusAttr.getX(i);
+            const nx = dirAttr.getX(i);
+            const ny = dirAttr.getY(i);
+            const nz = dirAttr.getZ(i);
+            const r = baseR + Math.sin(t * speed + phase) * 0.22 + Math.sin(t * 3.6 + phase * 1.3) * 0.08;
+            const swirl = t * 1.1 + phase;
+            posAttr.setX(i, nx * r + Math.cos(swirl) * 0.08);
+            posAttr.setY(i, ny * r + Math.sin(t * 2.1 + phase) * 0.12);
+            posAttr.setZ(i, nz * r + Math.sin(swirl) * 0.08);
+          }
+          posAttr.needsUpdate = true;
+          flames.rotation.y += 0.0022;
+          flames.rotation.x = Math.sin(t * 0.7) * 0.07;
+          flames.material.opacity = 0.74 + (Math.sin(t * 2.6) * 0.1 + 0.1);
+        }
+        if (heartSun.userData.light) {
+          heartSun.userData.light.intensity = 1.9 + (Math.sin(t * 2.1) * 0.35 + 0.35);
+        }
+
+        planets.forEach((p, idx) => {
+          p.rotation.y += 0.002 + idx * 0.00025;
+          p.position.y = p.userData.world.position.y + Math.sin(t * 0.9 + idx) * 0.12;
+          if (p.userData.ring) {
+            p.userData.ring.material.opacity = 0.1 + (Math.sin(t * 2.6 + idx) * 0.06 + 0.06);
+          }
+          if (p.userData.outerGlow) {
+            const pulse = 1 + Math.sin(t * 2.1 + idx) * 0.03;
+            p.userData.outerGlow.scale.setScalar(pulse);
+            p.userData.outerGlow.material.opacity = 0.18 + (Math.sin(t * 1.9 + idx) * 0.08 + 0.08);
+          }
+        });
+
+        // corazoncitos flotantes
+        const pos = hearts.geometry.attributes.position;
+        const spd = hearts.geometry.attributes.aSpeed;
+        for (let i = 0; i < pos.count; i++) {
+          const y = pos.getY(i) + 0.005 * spd.getX(i);
+          pos.setY(i, y > 7 ? -7 : y);
+        }
+        pos.needsUpdate = true;
+
+        // polvo rosa: movimiento lento + respiracion de opacidad
+        roseDust.rotation.y += 0.00025;
+        roseDust.rotation.x = Math.sin(t * 0.15) * 0.02;
+        roseDust.material.opacity = roseDust.userData.baseOpacity + Math.sin(t * 0.9) * 0.03;
+      }
+
+      if (state === "world") {
+        const now = performance.now();
+        const camDir = new THREE.Vector3();
+        camera.getWorldDirection(camDir);
+        const focusPos = camera.position.clone().add(camDir.multiplyScalar(3.45)).add(new THREE.Vector3(0, -0.06, 0));
+        worldGroup.children.forEach((obj) => {
+          if (obj.type !== "Mesh" || !obj.userData || obj.userData.appearT0 === undefined) return;
+          const elapsed = (now - obj.userData.appearT0) / 1000 - obj.userData.appearDelay;
+          const u = Math.max(0, Math.min(1, elapsed / 0.45));
+          const k = easeInOut(u);
+          const item = obj.userData.envelopeItem;
+          if (!item) return;
+          const target = item.isOpen ? 1 : 0;
+          item.openT += (target - item.openT) * 0.06;
+
+          const emerge = k * item.openT;
+          const stageSplit = 0.5;
+          const popPos = obj.userData.basePos.clone().addScaledVector(obj.userData.forwardDir, 1.1);
+          popPos.y += 0.95;
+          const fitW = obj.userData.fitW || 1;
+          const fitH = obj.userData.fitH || 1;
+
+          if (item.openT <= stageSplit) {
+            const s1 = easeInOut(item.openT / stageSplit);
+            obj.position.copy(obj.userData.basePos).lerp(popPos, s1);
+            const s = 0.58 + s1 * 0.34;
+            obj.scale.set(s * fitW, s * fitH, 1);
+            obj.lookAt(0, obj.userData.basePos.y, 0);
+          } else {
+            const s2 = easeInOut((item.openT - stageSplit) / (1 - stageSplit));
+            obj.position.copy(popPos).lerp(focusPos, s2);
+            const s = 0.92 + s2 * 0.62;
+            obj.scale.set(s * fitW, s * fitH, 1);
+            obj.lookAt(camera.position);
+          }
+
+          if (obj.material && "opacity" in obj.material) obj.material.opacity = 0.16 + emerge * 0.84;
+
+          const flapOpen = easeInOut(item.openT);
+          item.flapPivot.rotation.x = -flapOpen * 2.2;
+          item.envelopeGroup.position.y = obj.userData.basePos.y + Math.sin(t * 1.3 + obj.userData.appearDelay * 8) * 0.03;
+          item.envelopeGroup.scale.setScalar(1 - flapOpen * 0.1);
+        });
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
